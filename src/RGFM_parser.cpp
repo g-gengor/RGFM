@@ -35,14 +35,12 @@ RGFM_parser::RGFM_parser(int grid_num)
             {
                 int a, b, c;
                 in >> this->max_images(0) >> this->max_images(1) >> this->max_images(2);
-                // cout << this->max_images << endl;
             }
             else if (tag == "SPECIES")
             {
                 int species_num;
                 in >> species_num;
                 std::vector<std::string> specs(species_num);
-                // cout << species_num << endl;
                 for (int i = 0; i < species_num; i++)
                 {
                     std::string temp;
@@ -50,9 +48,6 @@ RGFM_parser::RGFM_parser(int grid_num)
                     specs[i] = temp;
                 }
                 this->gpw_species = specs;
-                // cout << this->gpw_species[0] << endl;
-                // cout << this->gpw_species[1] << endl;
-                // cout << this->gpw_species[2] << endl;
             }
             else if (tag == "PERIODIC_VECS")
             {
@@ -60,7 +55,6 @@ RGFM_parser::RGFM_parser(int grid_num)
                 {
                     in >> this->periodic_vecs(i, 0) >> this->periodic_vecs(i, 1) >> this->periodic_vecs(i, 2);
                 }
-                // cout << this->periodic_vecs << endl;
             }
             else if (tag == "THREAD_NUM")
             {
@@ -115,7 +109,6 @@ void RGFM_parser::disloc_solve_grid()
     std::string grid_prepath("GRIDS/GRID_");
     std::string s = std::to_string(this->mpi_partition_num);
     std::string grid_path = grid_prepath + s;
-    //cout << "grid path: " << grid_path << endl;
     std::cout << "Grid solution is starting" << endl;
 
     auto start = chrono::high_resolution_clock::now();
