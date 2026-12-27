@@ -29,6 +29,7 @@ private:
     int gpw_total_pw_loop_size;
     Eigen::Matrix<Eigen::dcomplex,Eigen::Dynamic,Eigen::Dynamic> A_matrices;
     std::vector<Eigen::MatrixXd> F_l;
+    std::vector<std::vector<boost::math::interpolators::barycentric_rational<double>>> F_interpolants; //indexed by [species][l/2]
     Eigen::MatrixXd disps; //displacements: species (starting from 1), coords xyz, disps xyz
     //species must be in the same order they are given to the cosntructor for all instances
     int total_atom_num;
@@ -40,6 +41,7 @@ public:
     Greens_PWexpansion(int l_max, std::vector<std::string> species);
     Greens_PWexpansion(int l_max, std::vector<std::string> species, bool system_solved);
     ~Greens_PWexpansion();
+    void build_force_interpolants();
     MatrixXd readMatrix(const char *filename);
     Matrix3d getGreens(int atom_index, double px, double py, double pz);
     VectorXd solve_h();

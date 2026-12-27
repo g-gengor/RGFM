@@ -83,8 +83,8 @@ The two bundled test cases are a dislocation system with three species (C, Si,
 N), 372 atoms, `L_MAX 8` and 44 periodic images on each side.
 
 ```bash
-scripts/run_tests.sh grid   # displacement field on a 3-point grid, ~10 s
-scripts/run_tests.sh h      # solve the dense 1116x1116 system for H, ~12 min on 4 threads
+scripts/run_tests.sh grid   # displacement field on a 3-point grid, a few seconds
+scripts/run_tests.sh h      # solve the dense 1116x1116 system for H, a few minutes on 4 threads
 scripts/run_tests.sh        # both
 ```
 
@@ -170,7 +170,8 @@ An Nx8 matrix, one row per atom (N atoms):
 `F/F_<species>.txt` is a matrix with `L_MAX/2 + 2` (or more) columns. Column 0
 holds the radial distance r in ascending order, and column k + 1 holds the
 profile F<sub>l</sub>(r) for l = 2k (columns 1-5 are l = 0, 2, 4, 6, 8 for
-`L_MAX 8`). RGFM interpolates linearly between the tabulated points, uses the
+`L_MAX 8`). RGFM interpolates between the tabulated points
+with a barycentric rational interpolant of approximation order 1, uses the
 first value for r below the table, and uses zero beyond its last point.
 
 ### Outputs
