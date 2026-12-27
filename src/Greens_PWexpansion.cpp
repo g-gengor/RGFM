@@ -54,6 +54,7 @@ Greens_PWexpansion::Greens_PWexpansion(int l_max, std::vector<std::string> speci
         MatrixXd force_profile = readMatrix(force_path.c_str());
         this->F_l.push_back(force_profile);
     }
+    this->build_force_interpolants();
     cout << "F read successfully" << endl;
     
     //read the atomic displacement data
@@ -123,6 +124,7 @@ Greens_PWexpansion::Greens_PWexpansion(int l_max, std::vector<std::string> speci
         MatrixXd force_profile = readMatrix(force_path.c_str());
         this->F_l.push_back(force_profile);
     }
+    this->build_force_interpolants();
     cout << "F are read" << endl;
     
     //read the atomic displacement data
@@ -146,6 +148,29 @@ Greens_PWexpansion::Greens_PWexpansion(int l_max, std::vector<std::string> speci
 
 Greens_PWexpansion::~Greens_PWexpansion()
 {
+}
+
+void Greens_PWexpansion::build_force_interpolants()
+{
+    //The force profiles never change after they are read, but getGreens needs them
+    //for every atom, image and evaluation point. Constructing an interpolant copies
+    //the whole table and computes one weight per row, so do it once per species and l
+    //here. Evaluation is const, so the threads can share the interpolants.
+    this->F_interpolants.clear();
+    for (const MatrixXd &profile : this->F_l)
+    {
+        std::vector<boost::math::interpolators::barycentric_rational<double>> species_interpolants;
+        for (int l = 0; l <= this->gpw_l_max; l += 2)
+        {
+            std::vector<double> r(profile.rows());
+            std::vector<double> F(profile.rows());
+            VectorXd::Map(r.data(), profile.rows()) = profile.col(0);//first column is the r values
+            VectorXd::Map(F.data(), profile.rows()) = profile.col((l / 2) + 1);
+            //rational interpolation of approximation order 1
+            species_interpolants.emplace_back(std::move(r), std::move(F), 1);
+        }
+        this->F_interpolants.push_back(std::move(species_interpolants));
+    }
 }
 
 MatrixXd Greens_PWexpansion::readMatrix(const char *filename)
@@ -226,7 +251,6 @@ Matrix3d Greens_PWexpansion::getGreens(int atom_index, double px, double py, dou
         
     }
     //now start the loop for calculation
-    //following is for the linear interppolation of F_ls
     int m_counter = 0;
     //check the lower and upper bounds for F_l
     double lb_F = F_l[species](0,0);
@@ -242,21 +266,11 @@ Matrix3d Greens_PWexpansion::getGreens(int atom_index, double px, double py, dou
         //calculate the terms that are only dependent on l
         std::complex<double> c_temp = 1i;
         std::complex<double> c = pow(c_temp,l * 1.0); //1.0 is there to make sure l is converted to double
-        //interpoalte F_l. currently interpoaltion order is 1
+        //interpolate F_l with the interpolants built in the constructor
         double F = 0.0;
         if (F_inbound)
         {
-            std::vector<double> F_l_x;
-            std::vector<double> F_l_y;
-            //resize the holder vectors
-            F_l_x.resize(F_l[species].col(0).size());
-            F_l_y.resize(F_l[species].col(0).size());
-            //assign the values to the holder vectors
-            VectorXd::Map(&F_l_y[0], F_l[species].col((l / 2) + 1).size()) = F_l[species].col((l / 2) + 1);
-            VectorXd::Map(&F_l_x[0], F_l[species].col(0).size()) = F_l[species].col(0);//first column is the x values
-            //boost interpolation library
-            boost::math::interpolators::barycentric_rational<double> interpolant(std::move(F_l_x), std::move(F_l_y), 1 );
-            F = interpolant(r);
+            F = this->F_interpolants[species][l / 2](r);
         }
         else if (r < lb_F)
         {
