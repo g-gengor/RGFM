@@ -287,7 +287,7 @@ Matrix3d Greens_PWexpansion::getGreens(int atom_index, double px, double py, dou
 }
 
 VectorXd Greens_PWexpansion::solve_h(){
-    //this function finds an h vector. However, when it writes it, it is just bogus. I could not solve for the life of me
+    //this function solves for the h vector, writes it to H.txt, stores it in this->h and returns it
     cout << "beginning of solve_h" << endl;
     //get the displacements we are interested in
     VectorXd u(this->total_atom_num*3);
@@ -338,7 +338,8 @@ VectorXd Greens_PWexpansion::solve_h(){
     }
     //write the solutions to a text file
     
-    return h;
+    this->h = h_temp;
+    return this->h;
     
 }
 
@@ -467,7 +468,7 @@ Matrix3d Greens_PWexpansion::getDislocGreens(int atom_index, double px, double p
 }
 
 VectorXd Greens_PWexpansion::solve_h_disloc(int max_image_num){
-    //this function finds an h vector. However, when it writes it, it is just bogus. I could not solve for the life of me
+    //this function solves for the h vector, writes it to H.txt, stores it in this->h and returns it
     cout << "beginning of solve_h" << endl;
     //get the displacements we are interested in
     VectorXd u(this->total_atom_num*3);
@@ -523,7 +524,8 @@ VectorXd Greens_PWexpansion::solve_h_disloc(int max_image_num){
     }
     //write the solutions to a text file
     
-    return h;
+    this->h = h_temp;
+    return this->h;
 }
 
 MatrixX3d Greens_PWexpansion::solve4grid_disloc(std::string grid_path, int max_image_num){
