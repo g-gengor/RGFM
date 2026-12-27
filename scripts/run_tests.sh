@@ -5,9 +5,9 @@
 #   scripts/run_tests.sh [all|grid|h]     (default: all)
 #
 #   grid  test_p1grid: displacement field on GRIDS/GRID_128 from the stored
-#         H.txt, compared with US/U_truth.            (~10 s)
+#         H.txt, compared with US/U_truth.            (a few seconds)
 #   h     test_p1h: solves the dense 1116x1116 system for the H vector,
-#         compared with H_truth.txt.                   (~12 min, 4 threads)
+#         compared with H_truth.txt.                   (a few minutes, 4 threads)
 #
 # run_RGFM reads every input relative to its working directory, so each case
 # is copied to a scratch directory and run there; the repository is never

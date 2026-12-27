@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       full:
-        description: "Also run the slow test_p1h case (dense 1116x1116 solve; ~12 min on a 4-thread laptop)"
+        description: "Also run the slow test_p1h case (dense 1116x1116 solve; a few minutes on 4 threads)"
         type: boolean
         default: false
 
@@ -29,8 +29,8 @@ jobs:
       - name: Build
         run: cmake --build build --parallel
 
-      # test_p1grid takes seconds; test_p1h takes ~12 min on 4 threads on a
-      # laptop, so it only runs on manual dispatches with "full" checked.
+      # test_p1grid takes seconds; test_p1h takes a few minutes on 4 threads,
+      # so it only runs on manual dispatches with "full" checked.
       - name: Test (test_p1grid)
         run: scripts/run_tests.sh grid
 
